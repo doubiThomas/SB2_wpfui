@@ -1,0 +1,29 @@
+<UserControl x:Class="SB2.AnalyticsPanel" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <StackPanel>
+        <DockPanel>
+            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                <Button x:Name="Pause" Content="暂停波形" Click="TogglePause" Margin="6,0"/>
+                <ComboBox x:Name="WindowSize" SelectedIndex="1" Width="110">
+                    <ComboBoxItem Content="近 4 秒"/><ComboBoxItem Content="近 10 秒"/><ComboBoxItem Content="近 30 秒"/>
+                </ComboBox>
+                <Button Content="导出 CSV" Click="Export"/>
+            </StackPanel>
+            <StackPanel>
+                <TextBlock Text="四轮总览" Style="{StaticResource Heading}"/>
+                <TextBlock Text="虚线目标 · 实线反馈 · 选择轮位查看 PID" Style="{StaticResource Sub}" Margin="0,4,0,0"/>
+            </StackPanel>
+        </DockPanel>
+        <UniformGrid x:Name="Wheels" Rows="1" Margin="-6,14,0,14"/>
+        <UniformGrid x:Name="OverviewPlots" Columns="2"/>
+        <Expander x:Name="Pid" Margin="0,10,0,0">
+            <Expander.Header>
+                <StackPanel Orientation="Horizontal">
+                    <TextBlock Text="单轮 PID 分析" FontWeight="SemiBold"/>
+                    <TextBlock x:Name="Legend" Margin="14,0,0,0" Style="{StaticResource Sub}"/>
+                </StackPanel>
+            </Expander.Header>
+            <UniformGrid x:Name="LoopPlots" Columns="2" Margin="0,14,0,0"/>
+        </Expander>
+    </StackPanel>
+</UserControl>

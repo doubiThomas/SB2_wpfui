@@ -1,0 +1,161 @@
+<Window x:Class="SB2.MainWindow" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:local="clr-namespace:SB2"
+        Style="{StaticResource {x:Type Window}}" Icon="/SB2;component/team-logo.png" Title="SB2   |   庆园阁靶车工作台" Width="1290" Height="910" MinWidth="980" MinHeight="590"
+        WindowStartupLocation="CenterScreen" PreviewKeyDown="OnKey" Closing="OnClosing" Deactivated="OnDeactivate">
+    <Grid Background="#F0F5FA">
+        <DockPanel x:Name="Workspace">
+            <Border Background="White" BorderBrush="{StaticResource Line}" BorderThickness="0,0,0,1" DockPanel.Dock="Top">
+                <Grid Margin="26,11" MaxWidth="1440">
+                    <StackPanel Orientation="Horizontal">
+                        <Image Source="/SB2;component/team-logo.png" Height="51" Margin="0,0,12,0" RenderOptions.BitmapScalingMode="HighQuality"/>
+                        <StackPanel VerticalAlignment="Center">
+                            <TextBlock Text="SB2   /   HC-08 BLE" Foreground="{StaticResource Accent}" FontFamily="Consolas" FontWeight="Bold" FontSize="13"/>
+                            <TextBlock Text="庆园阁靶车工作台" FontSize="22" FontWeight="Bold"/>
+                        </StackPanel>
+                    </StackPanel>
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+                        <Button x:Name="QuickStop" Content="总暂停  Esc" Style="{StaticResource Stop}" Click="StopClick" Visibility="Collapsed"/>
+                        <Border Background="#EFF4F9" CornerRadius="18" Padding="13,6" VerticalAlignment="Center" Margin="9,0">
+                            <StackPanel Orientation="Horizontal">
+                                <Ellipse x:Name="Light" Fill="#8294A6" Width="8" Height="8" Margin="0,0,8,0"/>
+                                <TextBlock x:Name="Status" Text="未连接" FontSize="13"/>
+                            </StackPanel>
+                        </Border>
+                        <Button x:Name="Demo" Content="模拟数据" Click="ToggleDemo"/>
+                        <Button x:Name="Connect" Content="连接蓝牙" Style="{StaticResource Primary}" Click="ConnectClick"/>
+                    </StackPanel>
+                </Grid>
+            </Border>
+            <Border Background="#E2EEFC" DockPanel.Dock="Top">
+                <DockPanel Margin="27,8" MaxWidth="1440">
+                    <TextBlock Text="ⓘ" FontSize="16" Foreground="{StaticResource Accent}" Margin="0,0,10,0" VerticalAlignment="Center"/>
+                    <TextBlock x:Name="Notice" Text="连接蓝牙并选择 QYGNB（HC-08），或点击「模拟数据」浏览仪表。" Foreground="#1D5096" TextWrapping="Wrap" VerticalAlignment="Center"/>
+                </DockPanel>
+            </Border>
+            <ScrollViewer x:Name="Scroll" VerticalScrollBarVisibility="Auto" PanningMode="VerticalOnly">
+                <StackPanel Margin="24,16,24,0" MaxWidth="1440">
+                    <UniformGrid x:Name="Metrics" Rows="1" Margin="-6,0"/>
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="1.18*"/>
+                            <ColumnDefinition Width="*" MinWidth="453"/>
+                        </Grid.ColumnDefinitions>
+                        <Border Style="{StaticResource Card}" Margin="0,0,7,14">
+                            <DockPanel>
+                                <DockPanel DockPanel.Dock="Top">
+                                    <Button Content="复位视角" DockPanel.Dock="Right" Click="ResetCamera"/>
+                                    <TextBlock Text="底盘电机" Style="{StaticResource Heading}"/>
+                                    <TextBlock Text="拖动旋转 · 滚轮缩放" Style="{StaticResource Sub}" Margin="12,0"/>
+                                </DockPanel>
+                                <DockPanel DockPanel.Dock="Bottom" Margin="0,10,0,0">
+                                    <TextBlock Text="M3508 行走   /   GM6020 舵向" Style="{StaticResource Sub}" DockPanel.Dock="Right"/>
+                                    <TextBlock x:Name="MotorSummary" Style="{StaticResource Sub}" Margin="0,0,8,0"/>
+                                </DockPanel>
+                                <local:ChassisView x:Name="Chassis" MinHeight="335" Margin="0,12,0,0"/>
+                            </DockPanel>
+                        </Border>
+                        <Border Grid.Column="1" Style="{StaticResource Card}" Margin="7,0,0,14">
+                            <StackPanel>
+                                <DockPanel>
+                                    <TextBlock Text="定向往返" Style="{StaticResource Heading}"/>
+                                    <TextBlock x:Name="PathMode" HorizontalAlignment="Right" Style="{StaticResource Sub}"/>
+                                </DockPanel>
+                                <Grid Margin="0,14,0,0">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="1.5*"/><ColumnDefinition/><ColumnDefinition/>
+                                    </Grid.ColumnDefinitions>
+                                    <StackPanel Margin="0,0,9,0">
+                                        <TextBlock Text="往返顺序" Style="{StaticResource Sub}" Margin="0,0,0,5"/>
+                                        <ComboBox x:Name="Axis" SelectedIndex="0">
+                                            <ComboBoxItem Content="先向右，再向左"/><ComboBoxItem Content="先向左，再向右"/>
+                                            <ComboBoxItem Content="先向前，再向后"/><ComboBoxItem Content="先向后，再向前"/>
+                                        </ComboBox>
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="1" Margin="0,0,9,0">
+                                        <TextBlock Text="速度  m/s" Style="{StaticResource Sub}" Margin="0,0,0,5"/>
+                                        <TextBox x:Name="Linear"/>
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="2">
+                                        <TextBlock Text="单程  m" Style="{StaticResource Sub}" Margin="0,0,0,5"/>
+                                        <TextBox x:Name="Distance"/>
+                                    </StackPanel>
+                                </Grid>
+                                <TextBlock x:Name="PathRange" Style="{StaticResource Sub}" Margin="0,6,0,12"/>
+                                <DockPanel>
+                                    <TextBlock Text="小陀螺角速度  rad/s" VerticalAlignment="Center" Width="160"/>
+                                    <TextBox x:Name="Angular" Text="0.5"/>
+                                </DockPanel>
+                                <TextBlock x:Name="SpeedRange" Style="{StaticResource Sub}" Margin="0,6,0,0"/>
+                                <TextBlock x:Name="Warning" Foreground="#B24604" TextWrapping="Wrap"/>
+                                <UniformGrid Rows="1" Margin="-6,12,0,14">
+                                    <Button x:Name="Take" Content="开始平移" Click="MotionClick" Style="{StaticResource Primary}" Padding="4,7"/>
+                                    <Button x:Name="Spin" Content="开启旋转" Click="MotionClick"/>
+                                </UniformGrid>
+                                <DockPanel>
+                                    <TextBlock Text="狂暴旋转  rad/s" VerticalAlignment="Center" Width="136"/>
+                                    <Button x:Name="Rage" DockPanel.Dock="Right" Content="开启狂暴旋转" Click="MotionClick"/>
+                                    <TextBox x:Name="RageRate"/>
+                                </DockPanel>
+                                <TextBlock x:Name="RageRange" Style="{StaticResource Sub}" Margin="0,6,0,12"/>
+                                <Button x:Name="Stop" Style="{StaticResource Stop}" Content="总暂停   ·   Esc" Click="StopClick" Margin="0"/>
+                                <TextBlock x:Name="DriveState" FontWeight="Bold" TextWrapping="Wrap" Margin="0,12,0,4"/>
+                                <TextBlock x:Name="Imu" Style="{StaticResource Sub}"/>
+                                <TextBlock Text="先平移可叠加旋转。先旋转将锁定平移，总暂停并停稳后可重新启动。窗口失焦时自动请求停止。" Style="{StaticResource Sub}" Margin="0,7,0,0"/>
+                            </StackPanel>
+                        </Border>
+                    </Grid>
+                    <Border Style="{StaticResource Card}">
+                        <StackPanel>
+                            <TextBlock Text="通信诊断" Style="{StaticResource Heading}"/>
+                            <UniformGrid Columns="5" x:Name="Diagnostics"/>
+                        </StackPanel>
+                    </Border>
+                    <Border Style="{StaticResource Card}"><local:ArmorPanel x:Name="Armor"/></Border>
+                    <Border Style="{StaticResource Card}"><local:AnalyticsPanel x:Name="Plots"/></Border>
+                    <Border Style="{StaticResource Card}"><local:TuningPanel x:Name="Tune"/></Border>
+                    <Border Style="{StaticResource Card}"><local:TerminalPanel x:Name="Terminal"/></Border>
+                    <Border Style="{StaticResource Card}">
+                        <DockPanel>
+                            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                                <Button Content="GitCode 发布页  ↗" Click="VisitReleases"/>
+                                <Button Content="立即更新" Style="{StaticResource Primary}" Click="UpdateClick"/>
+                            </StackPanel>
+                            <StackPanel Margin="0,0,12,0">
+                                <TextBlock x:Name="VersionLabel" Style="{StaticResource Heading}"/>
+                                <TextBlock x:Name="UpdateStatus" Style="{StaticResource Sub}" Margin="0,6,0,0"/>
+                            </StackPanel>
+                        </DockPanel>
+                    </Border>
+                    <TextBlock HorizontalAlignment="Center" Margin="0,4,0,22">
+                        <Hyperlink Click="VisitHome">Thomas 的个人主页  ↗</Hyperlink>
+                    </TextBlock>
+                </StackPanel>
+            </ScrollViewer>
+        </DockPanel>
+        <Grid x:Name="UpdateOverlay" Background="#660E2035" Visibility="Collapsed" KeyboardNavigation.TabNavigation="Cycle">
+            <Border Style="{StaticResource Card}" Width="465" VerticalAlignment="Center" Padding="26">
+                <StackPanel>
+                    <DockPanel>
+                        <Image Source="/SB2;component/team-logo.png" Height="50" Margin="0,0,13,0" RenderOptions.BitmapScalingMode="HighQuality"/>
+                        <StackPanel VerticalAlignment="Center">
+                            <TextBlock Text="SB2   /   庆园阁靶车工作台" Foreground="{StaticResource Accent}" FontSize="13"/>
+                            <TextBlock x:Name="UpdateHeading" FontWeight="Bold" FontSize="21" TextWrapping="Wrap"/>
+                        </StackPanel>
+                    </DockPanel>
+                    <TextBlock x:Name="UpdateMessage" Margin="0,12,0,0" TextWrapping="Wrap"/>
+                    <ScrollViewer MaxHeight="160" VerticalScrollBarVisibility="Auto" Margin="0,10">
+                        <TextBlock x:Name="Notes" Style="{StaticResource Sub}"/>
+                    </ScrollViewer>
+                    <ProgressBar x:Name="DownloadProgress" Height="5" Foreground="{StaticResource Accent}"/>
+                    <DockPanel Margin="0,16,0,0">
+                        <TextBlock VerticalAlignment="Center"><Hyperlink Click="VisitReleases">GitCode 发布页  ↗</Hyperlink></TextBlock>
+                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                            <Button x:Name="Skip" Content="暂不更新" Click="SkipClick"/>
+                            <Button x:Name="Install" Content="立即更新" Style="{StaticResource Primary}" Click="InstallClick"/>
+                        </StackPanel>
+                    </DockPanel>
+                </StackPanel>
+            </Border>
+        </Grid>
+    </Grid>
+</Window>

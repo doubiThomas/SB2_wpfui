@@ -1,0 +1,2 @@
+D:\dev\wpf\SB2_wpfui\SB2\bin\publish\1.2.0-win-x64\SB2.dll.config
+D:\dev\wpf\SB2_wpfui\SB2\bin\publish\1.2.0-win-x64\SB2.exe

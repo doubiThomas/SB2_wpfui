@@ -1,0 +1,62 @@
+<UserControl x:Class="SB2.ArmorPanel" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <StackPanel>
+        <DockPanel>
+            <TextBlock Text="裁判系统" Style="{StaticResource Heading}"/>
+            <TextBlock x:Name="State" Style="{StaticResource Sub}" Margin="12,0"/>
+            <TextBlock x:Name="Recent" Style="{StaticResource Sub}" HorizontalAlignment="Right"/>
+        </DockPanel>
+        <Grid Margin="0,16">
+            <Grid.ColumnDefinitions><ColumnDefinition Width="1.45*"/><ColumnDefinition Width="4*"/></Grid.ColumnDefinitions>
+            <StackPanel Margin="0,0,20,0" VerticalAlignment="Center">
+                <TextBlock x:Name="Health" FontSize="16" FontWeight="Bold"/>
+                <ProgressBar x:Name="Gauge" Height="7" BorderThickness="0" Background="#DDE7F0" Foreground="{StaticResource Teal}" Margin="0,10"/>
+                <TextBlock x:Name="Totals"/>
+            </StackPanel>
+            <UniformGrid x:Name="Faces" Grid.Column="1" Rows="1"/>
+        </Grid>
+        <Expander x:Name="Records">
+            <Expander.Header>
+                <StackPanel Orientation="Horizontal">
+                    <TextBlock Text="受击记录" FontWeight="SemiBold"/>
+                    <TextBlock x:Name="Sync" Style="{StaticResource Sub}" Margin="16,0"/>
+                </StackPanel>
+            </Expander.Header>
+            <StackPanel Margin="0,12,0,0">
+                <DockPanel Margin="0,0,0,5">
+                    <Button x:Name="Clear" Content="清空受击记录" DockPanel.Dock="Right" Click="AskClear"
+                            Foreground="#AE2434" BorderBrush="#E6BBBB" IsEnabled="False"/>
+                    <Button x:Name="Export" DockPanel.Dock="Right" Content="导出受击记录 CSV" Click="Save"/>
+                    <TextBlock Text="新记录备注" VerticalAlignment="Center" Margin="0,0,12,0"/>
+                    <TextBox x:Name="NewNote" MaxLength="500" Margin="0,0,6,0" TextChanged="NewNoteChanged"
+                             AutomationProperties.Name="新记录备注"/>
+                </DockPanel>
+                <TextBlock Text="首次收到的记录（含补传）会带上这段备注。可在表格里逐条修改，关闭应用前请导出保存。"
+                           Style="{StaticResource Sub}" Margin="0,0,0,10"/>
+                <Border x:Name="ClearPrompt" Background="#FFF4F3" BorderBrush="#EDC8C8" BorderThickness="1"
+                        CornerRadius="8" Padding="14,12" Margin="0,0,0,10" Visibility="Collapsed">
+                    <DockPanel>
+                        <StackPanel Orientation="Horizontal" DockPanel.Dock="Right" VerticalAlignment="Center">
+                            <Button x:Name="Cancel" Click="CancelClick" Content="取消"/>
+                            <Button x:Name="Confirm" Style="{StaticResource Stop}" Click="ConfirmClick" Content="确认清空"/>
+                        </StackPanel>
+                        <StackPanel Margin="0,0,10,0">
+                            <TextBlock Text="清空受击记录？" Foreground="#A02230" FontWeight="Bold"/>
+                            <TextBlock Text="将删除本模式的明细和逐条备注，重置击中、撞击计数和序号。血量和主控统计不变，建议先导出 CSV。" TextWrapping="Wrap"
+                                       Margin="0,4,0,0" Style="{StaticResource Sub}"/>
+                        </StackPanel>
+                    </DockPanel>
+                </Border>
+                <TextBlock x:Name="SaveWarning" Foreground="#AE2434" TextWrapping="Wrap" Visibility="Collapsed"
+                           Text="本次已清空，但无法保存清空位置。下次打开应用时可能重新收到旧记录。" Margin="0,0,0,10"/>
+                <StackPanel x:Name="Rows"/>
+                <DockPanel Margin="0,10,0,0">
+                    <Button x:Name="Newer" Click="PageClick" Content="上一页"/>
+                    <TextBlock x:Name="PageNumber" VerticalAlignment="Center" Margin="12,0,6,0"/>
+                    <Button x:Name="Older" Click="PageClick" Content="下一页"/>
+                    <TextBlock Text="每页 10 条 · 最新记录在前" Style="{StaticResource Sub}" HorizontalAlignment="Right"/>
+                </DockPanel>
+            </StackPanel>
+        </Expander>
+    </StackPanel>
+</UserControl>

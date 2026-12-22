@@ -1,0 +1,26 @@
+<UserControl x:Class="SB2.TuningPanel" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <StackPanel>
+        <DockPanel>
+            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                <Button x:Name="Read" Content="读回参数" Tag="18" Click="Request"/>
+                <Button x:Name="Lock" Content="进入调参" Tag="19" Click="Request"/>
+                <Button x:Name="Apply" Content="应用草稿" Tag="20" Click="Request" Style="{StaticResource Primary}"/>
+                <Button x:Name="Unlock" Content="退出调参" Tag="21" Click="Request"/>
+            </StackPanel>
+            <TextBlock Text="停机调参" Style="{StaticResource Heading}"/>
+            <TextBlock x:Name="Revision" Style="{StaticResource Sub}" Margin="12,0"/>
+        </DockPanel>
+        <TextBlock x:Name="State" Margin="0,8,0,4" TextWrapping="Wrap"/>
+        <TextBlock Text="CH7 低档、摇杆回中且车辆停稳后可锁定输出。参数仅在本次上电期间有效，断电恢复默认值。" Style="{StaticResource Sub}"/>
+        <StackPanel Orientation="Horizontal" Margin="0,14,0,0">
+            <TextBlock Text="PID 修改范围" VerticalAlignment="Center" Margin="0,0,12,0"/>
+            <ComboBox x:Name="Scope" Width="130" SelectedIndex="0">
+                <ComboBoxItem Content="四轮联调"/><ComboBoxItem Content="左前"/><ComboBoxItem Content="右前"/>
+                <ComboBoxItem Content="左后"/><ComboBoxItem Content="右后"/>
+            </ComboBox>
+            <Button x:Name="Copy" Content="将本轮 PID 复制到其余轮" Click="CopyWheel"/>
+        </StackPanel>
+        <StackPanel x:Name="Fields"/>
+    </StackPanel>
+</UserControl>
