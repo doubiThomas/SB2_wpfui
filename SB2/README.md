@@ -1,6 +1,6 @@
-# 庆园阁靶车工作台 · SB2 1.2.0
+# 庆园阁靶车工作台 · SB2 1.3.0
 
-Windows 原生 WPF 工作台，面向 QYGNB / HC-08、UART7 WebUI 协议。直接运行 `bin/releases/1.2.0/SB2.exe`，无需网页服务或单独安装 .NET 运行时。建议使用 Windows 10 2004 或更高版本的 x64 系统。
+Windows 原生 WPF 工作台，面向 QYGNB / HC-08、UART7 WebUI 协议。直接运行 `bin/releases/1.3.0/SB2.exe`，无需网页服务或单独安装 .NET 运行时。建议使用 Windows 10 2004 或更高版本的 x64 系统。
 
 ## 首次使用
 
@@ -10,16 +10,20 @@ Windows 原生 WPF 工作台，面向 QYGNB / HC-08、UART7 WebUI 协议。直�
 
 ## 版本和更新
 
-当前应用版本为 **1.2.0**，由 [SB2.csproj](SB2.csproj) 的 `Version` 指定。每次打开应用会检查正式 Release，使用 GitCode 的 **标签（tag_name）** 按数字比较版本。只有确认后才下载并安装。也可断开蓝牙后滚动到底部，点击「立即更新」。
+当前应用版本为 **1.3.0**，由 [SB2.csproj](SB2.csproj) 的 `Version` 指定。每次打开应用会检查正式 Release，使用 GitCode 的 **标签（tag_name）** 按数字比较版本。只有确认后才下载并安装。也可断开蓝牙后滚动到底部，点击「立即更新」。
 
-| GitCode Release 标签 | 当前版本为 1.2.0 时的行为 |
+| GitCode Release 标签 | 当前版本为 1.3.0 时的行为 |
 | --- | --- |
-| `1.1.0` | 保留当前版本，不降级 |
-| `1.2.0` 或 `v1.2.0` | 视为同一版本 |
-| `1.2.1` 或 `v1.2.1` | 提示有新版本，提供更新或跳过选项 |
-| `1.2.1-beta` | 跳过预发布版本 |
+| `1.2.0` | 保留当前版本，不降级 |
+| `1.3.0` 或 `v1.3.0` | 视为同一版本 |
+| `1.3.1` 或 `v1.3.1` | 提示有新版本，提供更新或跳过选项 |
+| `1.3.1-beta` | 跳过预发布版本 |
 
-本次发布使用标签 `1.2.0`，附件选用 `bin/releases/1.2.0/SB2.exe`。后续发版请同步提高项目版本和 Release 标签。若缺少匹配的 Windows 程序或校验信息，可前往发布页查看。更新只替换电脑上的工作台，保留旧程序备份，不更新主控固件。详见[发布、校验与恢复说明](UPDATES.md)。
+本次发布使用标签 `1.3.0`，附件选用 `bin/releases/1.3.0/SB2.exe`。后续发版请同步提高项目版本和 Release 标签。若缺少匹配的 Windows 程序或校验信息，可前往发布页查看。更新只替换电脑上的工作台，保留旧程序备份，不更新主控固件。详见[发布、校验与恢复说明](UPDATES.md)。
+
+## 1.3.0 界面调整
+
+「通信诊断」现在整行显示在顶部四项状态概览下方，接下来是并排的「底盘电机」和「定向往返」，顺序与网页版一致。诊断指标和控制方式保持不变。
 
 ## 1.2.0 受击记录
 
@@ -60,9 +64,9 @@ Windows 原生 WPF 工作台，面向 QYGNB / HC-08、UART7 WebUI 协议。直�
 ```powershell
 dotnet build SB2.slnx -c Release
 dotnet run --project Tests/SB2.Tests.csproj -c Release
-dotnet publish SB2.csproj -c Release -p:PublishProfile=Windows -o bin/publish/1.2.0-win-x64
-New-Item -ItemType Directory -Force -Path bin/releases/1.2.0
-Copy-Item -LiteralPath bin/publish/1.2.0-win-x64/SB2.exe -Destination bin/releases/1.2.0/SB2.exe
+dotnet publish SB2.csproj -c Release -p:PublishProfile=Windows -o bin/publish/1.3.0-win-x64
+New-Item -ItemType Directory -Force -Path bin/releases/1.3.0
+Copy-Item -LiteralPath bin/publish/1.3.0-win-x64/SB2.exe -Destination bin/releases/1.3.0/SB2.exe
 dotnet run --project Tests/SB2.Tests.csproj -c Release -- --bundle --online --render
 ```
 

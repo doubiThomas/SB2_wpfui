@@ -35,6 +35,12 @@
             <ScrollViewer x:Name="Scroll" VerticalScrollBarVisibility="Auto" PanningMode="VerticalOnly">
                 <StackPanel Margin="24,16,24,0" MaxWidth="1440">
                     <UniformGrid x:Name="Metrics" Rows="1" Margin="-6,0"/>
+                    <Border Style="{StaticResource Card}">
+                        <StackPanel>
+                            <TextBlock Text="通信诊断" Style="{StaticResource Heading}"/>
+                            <UniformGrid Columns="5" x:Name="Diagnostics"/>
+                        </StackPanel>
+                    </Border>
                     <Grid>
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="1.18*"/>
@@ -104,12 +110,6 @@
                             </StackPanel>
                         </Border>
                     </Grid>
-                    <Border Style="{StaticResource Card}">
-                        <StackPanel>
-                            <TextBlock Text="通信诊断" Style="{StaticResource Heading}"/>
-                            <UniformGrid Columns="5" x:Name="Diagnostics"/>
-                        </StackPanel>
-                    </Border>
                     <Border Style="{StaticResource Card}"><local:ArmorPanel x:Name="Armor"/></Border>
                     <Border Style="{StaticResource Card}"><local:AnalyticsPanel x:Name="Plots"/></Border>
                     <Border Style="{StaticResource Card}"><local:TuningPanel x:Name="Tune"/></Border>
