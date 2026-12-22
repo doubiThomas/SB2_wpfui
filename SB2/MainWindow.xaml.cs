@@ -15,6 +15,7 @@ public partial class MainWindow : Window
     private readonly ArmorLog armor = new(System.IO.Path.Combine(
         Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "SB2", "armor-clear.json"));
     private DemoFeed? demo;
+    private long demoTipUntil;
     private BleLink? link;
     private CancellationTokenSource? reconnect;
     private ControlState? control;
@@ -56,6 +57,8 @@ public partial class MainWindow : Window
     private void FirstRender(object? sender, EventArgs e)
     {
         ContentRendered -= FirstRender;
+        if (Environment.GetCommandLineArgs() is [_, UpdateService.CleanupSwitch, var token])
+            _ = UpdateService.CleanupAsync(token);
         timer.Start();
         _ = CheckUpdatesAsync();
     }
@@ -103,7 +106,11 @@ public partial class MainWindow : Window
         if (link != null || opening || closing || reconnect != null) return;
         ClearStream();
         demo = demo == null ? new DemoFeed(Now) : null;
-        if (demo != null) demo.Armor.Hit += Chassis.Hit;
+        if (demo != null)
+        {
+            demo.Armor.Hit += Chassis.Hit;
+            demoTipUntil = Now + 3500;
+        }
         Notice.Text = demo == null ? "连接蓝牙或播放模拟数据" : "模拟遥测与电机状态 · 不会向车辆发送指令";
         Tick(this, EventArgs.Empty);
     }
@@ -343,6 +350,7 @@ public partial class MainWindow : Window
         Connect.Content = reconnect != null ? "取消重连" : link != null ? "断开蓝牙" : "连接蓝牙";
         Connect.IsEnabled = !opening && !closing && !releasing;
         Demo.Content = demo == null ? "模拟数据" : "结束模拟";
+        DemoTip.Visibility = demo != null && now < demoTipUntil ? Visibility.Visible : Visibility.Collapsed;
         Demo.IsEnabled = Connect.IsEnabled && link == null && reconnect == null;
         Terminal.SetConnection(Connect.IsEnabled && reconnect == null && (link == null || raw), terminal ? link : null);
         metrics[0].Text = demo != null ? "模拟遥控" : state == null ? "—" : state.Braking ? "减速停车中" :

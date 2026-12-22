@@ -142,7 +142,10 @@ internal static class Program
         w.CheckUpdatesAsync(_ => Task.FromException<AppRelease?>(new IOException("offline"))).GetAwaiter().GetResult();
         Check(w.Skip.IsEnabled && w.Install.IsEnabled && w.Install.Content.Equals("重试"), "断网可重试");
         Click(w.Skip);
+        var buttons = ((StackPanel)w.Connect.Parent).Children;
+        Check(buttons.IndexOf(w.Connect) + 1 == buttons.IndexOf(w.Demo), "连接蓝牙位于模拟数据左侧");
         Click(w.Demo);
+        Check(w.DemoTip.Visibility == Visibility.Visible, "进入模拟显示 UI 测试提示");
         Check(w.Status.Text == "模拟遥测" && !w.Spin.IsEnabled && !w.Take.IsEnabled, "模拟模式");
         var sim = new DemoFeed(0);
         w.Plots.Pid.IsExpanded = true;
@@ -254,5 +257,6 @@ internal static class Program
             "表格、辅助功能和 CSV 从 1 开始，仅显示本轮新撞击");
         Click(w.Demo);
         Check(w.Status.Text == "未连接" && !w.Stop.IsEnabled, "停止模拟");
+        Check(w.DemoTip.Visibility == Visibility.Collapsed, "退出模拟隐藏提示");
     }
 }

@@ -61,7 +61,8 @@ internal static class UpdateTests
         Check(Select("[]") == null && Select("""{"content":[]}""") == null, "空发布列表");
         Check(Select("""[{"tag_name":"v1.0"}]""")?.Version == new Version(1, 0, 0, 0), "版本补零");
         foreach (string tag in new[] { "1.0.0", "v1.0.1", "1.1.0", "v1.1.0", "1.1.1", "v1.1.1",
-                                        "1.2.0", "v1.2.0", "1.3.0", "v1.3.0", "1.4.0", "v1.4.0", "1.4.1", "v1.4.1" })
+                                        "1.2.0", "v1.2.0", "1.3.0", "v1.3.0", "1.4.0", "v1.4.0",
+                                        "1.5.0", "v1.5.0", "1.5.1", "v1.5.1" })
         {
             var parsed = Select($$"""[{"tag_name":"{{tag}}","name":"99.0.0","body":"标题和说明不参与比较"}]""");
             var expected = Version.Parse(tag.TrimStart('v') + ".0");
@@ -132,16 +133,35 @@ internal static class UpdateTests
 
             File.WriteAllText(current, "old");
             File.WriteAllText(incoming, "new");
-            try
+            using (File.Open(current, FileMode.Open, FileAccess.Read, FileShare.None))
             {
-                UpdateService.ReplaceAndStart(current, incoming, _ => throw new IOException("模拟启动失败"));
-                throw new InvalidOperationException("未报告启动失败");
+                try
+                {
+                    UpdateService.ReplaceProgram(current, incoming);
+                    throw new InvalidOperationException("占用时错误地覆盖了程序");
+                }
+                catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { }
             }
-            catch (IOException) { }
-            Check(File.ReadAllText(current) == "old" && File.ReadAllText(incoming) == "new", "更新失败回滚");
-            bool started = false;
-            UpdateService.ReplaceAndStart(current, incoming, path => started = File.ReadAllText(path) == "new");
-            Check(started && dir.GetFiles("*.bak").Length == 1, "替换并保留原文件");
+            Check(File.ReadAllText(current) == "old" && dir.GetFiles().Length == 2, "替换受阻保留原程序并清理临时文件");
+            using (var locked = File.Open(current, FileMode.Open, FileAccess.Read, FileShare.None))
+            {
+                var retry = Task.Run(() => UpdateService.ReplaceProgram(current, incoming));
+                await Task.Delay(400);
+                locked.Dispose();
+                await retry;
+            }
+            Check(File.ReadAllText(current) == "new" && dir.GetFiles().Length == 2, "占用解除后自动重试且无备份");
+
+            string token = Guid.NewGuid().ToString("N");
+            string folder = UpdateService.UpdateFolder(token);
+            Directory.CreateDirectory(folder);
+            File.WriteAllText(Path.Combine(folder, "install.cmd"), "test");
+            File.WriteAllText(Path.Combine(folder, "SB2.exe"), "package");
+            File.WriteAllText(Path.Combine(folder, "download.part"), "partial");
+            await UpdateService.CleanupAsync(token);
+            Check(!Directory.Exists(folder), "新版启动后清除专用更新目录");
+            await UpdateService.CleanupAsync(dir.FullName);
+            Check(File.Exists(current), "清理过程拒绝外部路径");
         }
         finally
         {

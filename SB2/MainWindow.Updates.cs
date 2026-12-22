@@ -56,7 +56,7 @@ public partial class MainWindow
             UpdateMessage.Text = UpdateStatus.Text = release == null ? $"当前版本 {UpdateService.CurrentVersion.ToString(3)}，GitCode 暂无正式发布版本。" :
                 !newer ? $"当前版本 v{UpdateService.CurrentVersion.ToString(3)} 已是最新。" :
                 release.FileName == null ? $"发现 {release.Tag}，暂无可验证的 Windows 更新包，可查看发布页。" :
-                $"从 v{UpdateService.CurrentVersion.ToString(3)} 更新至 {release.Tag}？确认后将下载 {release.FileName} 并重启工作台。";
+                $"从 v{UpdateService.CurrentVersion.ToString(3)} 更新至 {release.Tag}？确认后将下载 {release.FileName}，覆盖原程序并重启，不保留旧版备份。";
             Notes.Text = newer ? release!.Notes : "每次启动都会检查更新，也可在工作台底部选择「立即更新」。";
             Skip.Content = newer ? "暂不更新" : "进入工作台";
             Install.IsEnabled = newer;

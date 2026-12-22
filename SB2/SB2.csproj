@@ -5,12 +5,15 @@
     <UseWPF>true</UseWPF>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
-    <Version>1.4.0</Version>
+    <Version>1.5.0</Version>
+    <ApplicationIcon>SB2.ico</ApplicationIcon>
+    <StartupObject>SB2.Launcher</StartupObject>
     <Title>庆园阁靶车工作台</Title>
     <DefaultItemExcludes>$(DefaultItemExcludes);Tests/**</DefaultItemExcludes>
   </PropertyGroup>
   <ItemGroup>
     <Resource Include="team-logo.png" />
+    <Resource Include="SB2.ico" />
     <InternalsVisibleTo Include="SB2.Tests" />
   </ItemGroup>
 </Project>

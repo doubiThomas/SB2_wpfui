@@ -1,25 +1,33 @@
-# 庆园阁靶车工作台 · SB2 1.4.0
+# 庆园阁靶车工作台 · SB2 1.5.0
 
-Windows 原生 WPF 工作台，面向 QYGNB / HC-08、UART7 WebUI 协议。直接运行 `bin/releases/1.4.0/SB2.exe`，无需网页服务或单独安装 .NET 运行时。建议使用 Windows 10 2004 或更高版本的 x64 系统。
+Windows 原生 WPF 工作台，面向 QYGNB / HC-08、UART7 WebUI 协议。直接运行 `bin/releases/1.5.0/SB2.exe`，无需网页服务或单独安装 .NET 运行时。建议使用 Windows 10 2004 或更高版本的 x64 系统。
 
 ## 首次使用
 
-1. 从 [GitCode Releases](https://gitcode.com/thomas455/SB2/releases) 下载正式版附件，或按下方「构建与验证」生成程序。把 `SB2.exe` 放在当前用户可写的独立目录。
+1. 从 [GitCode Releases](https://gitcode.com/thomas455/SB2/releases) 下载正式版附件，或按下方「构建与验证」生成程序。建议把 `SB2.exe` 放在当前用户可写的独立目录。
 2. 启动后可以暂不更新。没有新版本时点击「进入工作台」。没有连接车辆时先点「模拟数据」浏览各项功能。
 3. 准备联调前架空固定车辆并准备独立断电手段。退出模拟，连接蓝牙，确认控制权、八台电机和 IMU 状态。
 
 ## 版本和更新
 
-当前应用版本为 **1.4.0**，由 [SB2.csproj](SB2.csproj) 的 `Version` 指定。每次打开应用会检查正式 Release，使用 GitCode 的 **标签（tag_name）** 按数字比较版本。只有确认后才下载并安装。也可断开蓝牙后滚动到底部，点击「立即更新」。
+当前应用版本为 **1.5.0**，由 [SB2.csproj](SB2.csproj) 的 `Version` 指定。每次打开应用会检查正式 Release，使用 GitCode 的 **标签（tag_name）** 按数字比较版本。只有确认后才下载并安装。也可断开蓝牙后滚动到底部，点击「立即更新」。
 
-| GitCode Release 标签 | 当前版本为 1.4.0 时的行为 |
+| GitCode Release 标签 | 当前版本为 1.5.0 时的行为 |
 | --- | --- |
-| `1.3.0` | 保留当前版本，不降级 |
-| `1.4.0` 或 `v1.4.0` | 视为同一版本 |
-| `1.4.1` 或 `v1.4.1` | 提示有新版本，提供更新或跳过选项 |
-| `1.4.1-beta` | 跳过预发布版本 |
+| `1.4.0` | 保留当前版本，不降级 |
+| `1.5.0` 或 `v1.5.0` | 视为同一版本 |
+| `1.5.1` 或 `v1.5.1` | 提示有新版本，提供更新或跳过选项 |
+| `1.5.1-beta` | 跳过预发布版本 |
 
-本次发布使用标签 `1.4.0`，附件选用 `bin/releases/1.4.0/SB2.exe`。后续发版请同步提高项目版本和 Release 标签。若缺少匹配的 Windows 程序或校验信息，可前往发布页查看。更新只替换电脑上的工作台，保留旧程序备份，不更新主控固件。详见[发布、校验与恢复说明](UPDATES.md)。
+本次发布使用标签 `1.5.0`，附件选用 `bin/releases/1.5.0/SB2.exe`。后续发版请同步提高项目版本和 Release 标签。若缺少匹配的 Windows 程序或校验信息，可前往发布页查看。更新只替换电脑上的工作台，不更新主控固件。详见[发布、校验与故障处理](UPDATES.md)。
+
+## 1.5.0 更新与界面
+
+- 由 1.5.0 及之后版本执行的更新不再生成 `.bak`。新版下载并校验通过后，等待旧程序退出，再覆盖原路径并重新启动。若替换后未能自动启动，可手动打开原路径下的新版。需要退回旧版时请从发布页重新下载。
+- 从 1.4.0 或更早版本自动升级到 1.5.0 时，仍由旧版执行安装，可能留下最后一份备份。工作台不会自动删除之前的文件。
+- 目标程序被占用时自动重试。若写入权限不足，可选择通过 Windows 管理员授权完成本次替换。拒绝授权时保留旧版。
+- `SB2.exe` 内嵌庆园阁队标，资源管理器和工作台窗口共用多尺寸图标。
+- 右上角「连接蓝牙」移至「模拟数据」左侧。进入模拟会弹出黄色提示「此功能用于ui测试」，约 3.5 秒后自动收起。
 
 ## 1.4.0 普通原地旋转失焦续转
 
@@ -72,9 +80,9 @@ Windows 原生 WPF 工作台，面向 QYGNB / HC-08、UART7 WebUI 协议。直�
 ```powershell
 dotnet build SB2.slnx -c Release
 dotnet run --project Tests/SB2.Tests.csproj -c Release
-dotnet publish SB2.csproj -c Release -p:PublishProfile=Windows -o bin/publish/1.4.0-win-x64
-New-Item -ItemType Directory -Force -Path bin/releases/1.4.0
-Copy-Item -LiteralPath bin/publish/1.4.0-win-x64/SB2.exe -Destination bin/releases/1.4.0/SB2.exe
+dotnet publish SB2.csproj -c Release -p:PublishProfile=Windows -o bin/publish/1.5.0-win-x64
+New-Item -ItemType Directory -Force -Path bin/releases/1.5.0
+Copy-Item -LiteralPath bin/publish/1.5.0-win-x64/SB2.exe -Destination bin/releases/1.5.0/SB2.exe
 dotnet run --project Tests/SB2.Tests.csproj -c Release -- --bundle --online --render
 ```
 
