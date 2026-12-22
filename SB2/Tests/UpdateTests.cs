@@ -61,7 +61,7 @@ internal static class UpdateTests
         Check(Select("[]") == null && Select("""{"content":[]}""") == null, "空发布列表");
         Check(Select("""[{"tag_name":"v1.0"}]""")?.Version == new Version(1, 0, 0, 0), "版本补零");
         foreach (string tag in new[] { "1.0.0", "v1.0.1", "1.1.0", "v1.1.0", "1.1.1", "v1.1.1",
-                                        "1.2.0", "v1.2.0", "1.3.0", "v1.3.0", "1.3.1", "v1.3.1" })
+                                        "1.2.0", "v1.2.0", "1.3.0", "v1.3.0", "1.4.0", "v1.4.0", "1.4.1", "v1.4.1" })
         {
             var parsed = Select($$"""[{"tag_name":"{{tag}}","name":"99.0.0","body":"标题和说明不参与比较"}]""");
             var expected = Version.Parse(tag.TrimStart('v') + ".0");

@@ -38,6 +38,8 @@ internal static class Program
 
         var app = new App();
         app.InitializeComponent();
+        BleTests.TestDriveFocus();
+        Console.WriteLine("PASS focus loss, minimized spin, release and stale feedback");
         var window = new MainWindow();
         TestDashboard(window, args.Contains("--render"));
         Console.WriteLine("PASS WPF initialization, demo, plots, export and tuning");
@@ -129,6 +131,7 @@ internal static class Program
     {
         static void Click(Button b) => b.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
         Check(!w.Take.IsEnabled && !w.Tune.Apply.IsEnabled && !w.Rage.IsEnabled, "默认禁止操作");
+        Check(w.Rage.Opacity == .48, "狂暴旋转禁用透明度与网页一致");
         w.CheckUpdatesAsync(_ => Task.FromResult<AppRelease?>(new("v99.1.0", new Version(99, 1, 0, 0), "测试新版", "SB2.exe", null))).GetAwaiter().GetResult();
         Check(w.Install.IsEnabled && w.UpdateOverlay.Visibility == Visibility.Visible && !w.Workspace.IsEnabled, "新版确认");
         Click(w.Skip);

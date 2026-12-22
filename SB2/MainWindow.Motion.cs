@@ -12,7 +12,12 @@ public partial class MainWindow
     private long changeAt;
     private byte[]? runPayload;
     private bool Occupied => starting || claimed || control is { Active: true } or { Braking: true };
-    private bool FocusedForDrive => IsActive && WindowState != WindowState.Minimized && !exiting && Workspace.IsEnabled;
+    private bool DriveEnabled => !exiting && Workspace.IsEnabled;
+    private bool FocusedForDrive => DriveEnabled && IsActive && WindowState != WindowState.Minimized;
+    // 只有直接启动的普通原地旋转可以失焦续行。往返中暂停平移也会得到相同的运动反馈。
+    private bool CanSpinUnfocused => DriveEnabled && claimed && sawActive && spinOnly && !rage &&
+        desired == 2 && control is { Active: true } && control.Motion == (4 | desired);
+    private bool CanContinueDrive => FocusedForDrive || CanSpinUnfocused;
     private static float Value(TextBox field) =>
         float.TryParse(field.Text, NumberStyles.Float, CultureInfo.InvariantCulture, out float v) ? v : float.NaN;
 
@@ -57,7 +62,7 @@ public partial class MainWindow
             try
             {
                 await current.SpinCommandAsync(31, [.. runPayload, (byte)desired], () =>
-                    token == epoch && claimed && Ready && FocusedForDrive ? control?.Stamp : null);
+                    token == epoch && claimed && Ready && CanContinueDrive ? control?.Stamp : null);
                 if (token == epoch && (desired & 2) != 0) hasSpun = true;
             }
             catch (Exception ex)
@@ -186,7 +191,7 @@ public partial class MainWindow
             if (!sawActive) return "等待运动反馈";
             if (s.Motion != (4 | desired)) return "等待切换确认";
             if (rage) return desired != 0 ? "狂暴旋转中 · 平移已锁定" : s.Stopped ? "狂暴旋转已暂停" : "减速中 · 停稳后可恢复";
-            if (spinOnly) return desired != 0 ? "原地旋转中 · 平移已锁定" : "旋转已暂停 · 平移已锁定";
+            if (spinOnly) return desired != 0 ? "原地旋转中 · 失焦后继续旋转 · 平移已锁定" : "旋转已暂停 · 平移已锁定";
             return desired switch { 0 => "平移和旋转已暂停", 1 => "定向往返中", 2 => "平移暂停 · 原地旋转", _ => "定向往返 + 小陀螺" };
         }
         return s.Active ? "等待运动许可撤销" : limits == null ? "等待双档限速参数，请核对固件" :

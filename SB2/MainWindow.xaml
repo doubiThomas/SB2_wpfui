@@ -99,14 +99,26 @@
                                 </UniformGrid>
                                 <DockPanel>
                                     <TextBlock Text="狂暴旋转  rad/s" VerticalAlignment="Center" Width="136"/>
-                                    <Button x:Name="Rage" DockPanel.Dock="Right" Content="开启狂暴旋转" Click="MotionClick"/>
+                                    <Button x:Name="Rage" DockPanel.Dock="Right" Content="开启狂暴旋转" Click="MotionClick"
+                                            Foreground="#953B09" BorderBrush="#E9B786" Background="#FFF6EB" FontWeight="SemiBold">
+                                        <Button.Style>
+                                            <Style TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+                                                <Style.Triggers>
+                                                    <Trigger Property="IsEnabled" Value="False">
+                                                        <Setter Property="Opacity" Value=".48"/>
+                                                        <Setter Property="Cursor" Value="Arrow"/>
+                                                    </Trigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </Button.Style>
+                                    </Button>
                                     <TextBox x:Name="RageRate"/>
                                 </DockPanel>
                                 <TextBlock x:Name="RageRange" Style="{StaticResource Sub}" Margin="0,6,0,12"/>
                                 <Button x:Name="Stop" Style="{StaticResource Stop}" Content="总暂停   ·   Esc" Click="StopClick" Margin="0"/>
                                 <TextBlock x:Name="DriveState" FontWeight="Bold" TextWrapping="Wrap" Margin="0,12,0,4"/>
                                 <TextBlock x:Name="Imu" Style="{StaticResource Sub}"/>
-                                <TextBlock Text="先平移可叠加旋转。先旋转将锁定平移，总暂停并停稳后可重新启动。窗口失焦时自动请求停止。" Style="{StaticResource Sub}" Margin="0,7,0,0"/>
+                                <TextBlock Text="先平移可叠加旋转。先旋转会锁定平移，需总暂停并停稳后再启动。仅已确认的普通原地旋转可在切窗或最小化后继续，切回工作台按 Esc 可请求停止。" Style="{StaticResource Sub}" Margin="0,7,0,0"/>
                             </StackPanel>
                         </Border>
                     </Grid>

@@ -316,7 +316,7 @@ public partial class MainWindow : Window
         var current = link;
         long age = now - lastControl;
         if (age >= 3100) { _ = RecoverAsync(current, "控制状态超时", 0); return; }
-        if (claimed && (!IsActive || WindowState == WindowState.Minimized || age >= 1000 ||
+        if (claimed && (!CanContinueDrive || age >= 1000 ||
             ((!sawActive || control.Motion != (4 | desired)) && now - changeAt >= 1000)))
             _ = ReleaseAsync("运动反馈超时或窗口失焦");
         if (!Ready || releasing || current != link) return;
@@ -409,7 +409,7 @@ public partial class MainWindow : Window
     private void OnDeactivate(object? sender, EventArgs e)
     {
         Terminal.StopAuto();
-        _ = ReleaseAsync("窗口失焦");
+        if (!CanSpinUnfocused) _ = ReleaseAsync("窗口失焦");
     }
 
     private async void OnClosing(object? sender, CancelEventArgs e)

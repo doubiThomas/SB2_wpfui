@@ -1,3 +1,5 @@
+using System.Reflection;
+using System.Windows;
 using Windows.Devices.Bluetooth.GenericAttributeProfile;
 
 namespace SB2;
@@ -107,6 +109,103 @@ internal static class BleTests
             return Task.CompletedTask;
         }
         public void Dispose() => Connected = false;
+    }
+
+    // 在未激活的离屏窗口里注入模拟会话，检查失焦事件和周期任务实际发送的帧。
+    public static void TestDriveFocus()
+    {
+        var window = new MainWindow();
+        const BindingFlags members = BindingFlags.DeclaredOnly | BindingFlags.NonPublic | BindingFlags.Instance;
+        void Set(string name, object value) => typeof(MainWindow).GetField(name, members)!.SetValue(window, value);
+        void Call(string name, params object[] args) => typeof(MainWindow).GetMethod(name, members)!.Invoke(window, args);
+
+        var port = new MockPort();
+        var link = new BleLink(new BleDevice("QYGNB", 0), f => Call("Receive", f),
+            error => throw new InvalidOperationException(error), port: port);
+        Set("link", link);
+        link.OpenAsync().GetAwaiter().GetResult();
+        link.HandshakeAsync().GetAwaiter().GetResult();
+        Set("ready", true);
+        port.Sent = data =>
+        {
+            if (data[3] == 23)
+                port.Notify(Wire.Encode(3, BitConverter.ToUInt32(data, 6), 500, [42, 0, 0, 0], 23));
+        };
+
+        uint stamp = 300;
+        Set("limits", new PathLimits(1, 2.5f, 1.5f, 6, false, 1.5f, 2, 7));
+        port.Notify(Wire.Encode(4, 42, stamp, [39, 3, 255, 0], 3500));
+        Call("Render");
+        Check(window.Rage.IsEnabled && window.Rage.Opacity == 1 &&
+            window.Rage.Foreground.ToString() == "#FF953B09" && window.Rage.Background.ToString() == "#FFFFF6EB" &&
+            window.Rage.BorderBrush.ToString() == "#FFE9B786", "狂暴旋转启用配色");
+
+        void Prepare(bool spinOnly = true, bool rage = false, int desired = 2, byte motion = 6, bool starting = false)
+        {
+            Call("ResetMotion");
+            Set("starting", starting);
+            Set("claimed", !starting);
+            Set("spinOnly", spinOnly);
+            Set("rage", rage);
+            Set("desired", desired);
+            Set("runPayload", BitConverter.GetBytes(1));
+            Set("changeAt", Environment.TickCount64);
+            port.Notify(Wire.Encode(4, 42, ++stamp, [99, 3, 255, (byte)(motion << 5)], 3500));
+            port.Parts.Clear();
+        }
+
+        void CheckLoss(string scenario, bool keepSpinning = false, long age = 0)
+        {
+            Call("OnDeactivate", window, EventArgs.Empty);
+            Check(port.Parts.Any(p => p[3] == 23) != keepSpinning, scenario + " · 失焦事件");
+            long now = Environment.TickCount64;
+            Set("lastControl", now - age);
+            Call("Service", now);
+            bool drive = keepSpinning && age < 80;
+            Check(port.Parts.Any(p => p[3] == 24) == drive, scenario + " · 续行帧");
+            Check(port.Parts.Any(p => p[3] == 23) == (!keepSpinning || age >= 1000), scenario + " · 停止帧");
+        }
+
+        Prepare();
+        CheckLoss("普通原地旋转", keepSpinning: true);
+        Call("Render");
+        Check(window.DriveState.Text.Contains("失焦后继续旋转"), "普通旋转显示失焦提示");
+        port.Parts.Clear();
+        Call("StopClick", window.Stop, new RoutedEventArgs());
+        Call("Service", Environment.TickCount64);
+        Check(port.Parts.Any(p => p[3] == 23) && !port.Parts.Any(p => p[3] == 24), "总暂停仍撤权并取消续行");
+
+        window.WindowState = WindowState.Minimized;
+        Prepare();
+        CheckLoss("最小化后续转", keepSpinning: true);
+        port.Parts.Clear();
+        port.Notify(Wire.Encode(4, 42, ++stamp, [99, 3, 255, 4 << 5], 3500));
+        Call("Service", Environment.TickCount64);
+        Check(port.Parts.Any(p => p[3] == 23) && !port.Parts.Any(p => p[3] == 24),
+            "后台运动反馈不再匹配时立即停止");
+        Prepare();
+        CheckLoss("过期反馈不续行", keepSpinning: true, age: 80);
+        Prepare();
+        CheckLoss("反馈超时仍撤权", keepSpinning: true, age: 1000);
+        Prepare(rage: true);
+        CheckLoss("狂暴旋转");
+        Prepare(spinOnly: false, desired: 1, motion: 5);
+        CheckLoss("平移往返");
+        Prepare(spinOnly: false, desired: 3, motion: 7);
+        CheckLoss("边走边转");
+        Prepare(spinOnly: false);
+        CheckLoss("往返中暂停平移");
+        Prepare(motion: 0, starting: true);
+        CheckLoss("启动握手");
+        Prepare(motion: 0);
+        CheckLoss("尚未收到运行反馈");
+        Prepare(desired: 0);
+        CheckLoss("正在暂停");
+        Prepare(desired: 0, motion: 4);
+        CheckLoss("已暂停");
+        Prepare(motion: 4);
+        CheckLoss("恢复未确认");
+        link.CloseAsync().GetAwaiter().GetResult();
     }
 
     private static async Task TestSessionAsync()
